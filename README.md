@@ -1,69 +1,72 @@
-# NayePankh AI — Talent Discovery & Internship OS
+# NayePankh AI — Talent Discovery & Internship Analysis
 
-NayePankh AI is a powerful, multi-agent AI system designed to streamline the talent discovery and internship matching process. It scans resumes, matches candidates to suitable internships, identifies skill gaps, assists in interview preparation, and provides a comprehensive 90-day career roadmap.
+NayePankh AI is a web application prototype that analyzes resume text and produces a structured candidate profile, skill-gap summary, internship-role suggestions, interview-preparation prompts, a learning roadmap, and a recruiter-oriented summary.
 
-## Features
+## Current workflow
 
-- **Resume Analysis**: Intelligent scanning and parsing of resumes using AI.
-- **Internship Matching**: Matches candidates to the most relevant internship opportunities.
-- **Skill Gap Mapping**: Identifies areas for improvement and suggests learning paths.
-- **Interview Preparation**: Helps candidates prepare for interviews with targeted insights.
-- **Career Roadmap**: Generates a 90-day roadmap for career success.
-- **Admin Dashboard**: Comprehensive management interface for administrators.
+1. A candidate submits resume text and optional skills.
+2. A TanStack Start server function validates the input.
+3. The server calls a configured AI gateway using a server-side `LOVABLE_API_KEY`.
+4. The model is prompted to return a structured JSON analysis.
+5. The application displays the result and attempts to save a record to Supabase.
 
-## Tech Stack
+The current implementation uses one model request with a coordinator prompt describing several analysis roles. It is **not** six independently running AI agents, and model-generated matches or recommendations are not verified internship vacancies or hiring decisions.
 
-- **Framework**: [TanStack Start](https://tanstack.com/start) (React + TypeScript)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [Shadcn UI](https://ui.shadcn.com/)
-- **Database & Auth**: [Supabase](https://supabase.com/)
-- **AI Integration**: [Gemini Multi-Agent](https://ai.google.dev/) (via AI SDK)
-- **Routing**: [TanStack Router](https://tanstack.com/router)
-- **State Management**: [TanStack Query](https://tanstack.com/query)
+## Technology
 
-## Getting Started
+- TanStack Start, React 19, and TypeScript
+- TanStack Router and TanStack Query
+- Supabase Auth and PostgreSQL integration
+- Vercel AI SDK and an OpenAI-compatible server-side gateway
+- Zod input validation
+- Tailwind CSS and Radix UI
 
-### Prerequisites
+## Run locally
 
-- [Bun](https://bun.sh/) or [Node.js](https://nodejs.org/)
-- Supabase account
+Requires Bun or Node.js.
 
-### Installation
+```bash
+git clone https://github.com/Debrajdutta-Developer/nayepankh-ai.git
+cd nayepankh-ai
+bun install
+bun dev
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Debrajdutta-Developer/wingman-ai.git
-   cd wingman-ai
-   ```
+Or use npm:
 
-2. Install dependencies:
-   ```bash
-   bun install
-   # or
-   npm install
-   ```
+```bash
+npm install
+npm run dev
+```
 
-3. Set up environment variables:
-   Create a `.env` file in the root directory and add your Supabase and AI API keys:
-   ```env
-   VITE_SUPABASE_URL=your_supabase_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
+Build and lint:
 
-4. Start the development server:
-   ```bash
-   bun dev
-   # or
-   npm run dev
-   ```
+```bash
+npm run build
+npm run lint
+```
 
-## Project Structure
+## Environment
 
-- `src/components`: UI components and shared layouts.
-- `src/routes`: Application routes and pages.
-- `src/lib`: Utility functions, AI logic, and Supabase integration.
-- `src/integrations`: External service integrations.
-- `supabase/migrations`: Database schema migrations.
+Configure the Supabase URL and public anon key for the client integration, and configure `LOVABLE_API_KEY` only in the server/deployment secret store. Never put provider credentials in `VITE_*` variables or commit populated `.env` files.
+
+## Security and limitations
+
+- AI output is probabilistic and may contain inaccurate skill assessments, role suggestions, or recommendations. Candidates should verify results independently.
+- Resume text contains personal information. Obtain consent, minimize retention, and review Supabase Row Level Security policies before storing real resumes or analyses.
+- The admin dashboard and server functions must be tested with real authorization boundaries before public deployment.
+- The application does not establish that suggested internships are open, legitimate, or available.
+- No production security certification or hiring-decision validity is claimed.
+
+## Repository layout
+
+- `src/components/`: resume intake and analysis dashboard
+- `src/routes/`: application and admin routes
+- `src/lib/analysis.functions.ts`: server-side candidate analysis
+- `src/lib/admin.functions.ts`: admin operations
+- `src/integrations/supabase/`: Supabase clients and auth integration
+- `supabase/migrations/`: database schema and policies
 
 ## License
 
-[MIT](LICENSE)
+See [LICENSE](LICENSE).
